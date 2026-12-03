@@ -155,7 +155,8 @@ def build(previous):
             repos.append({
                 # Same field names as the REST list, so projects.js maps both with one function.
                 "name": r["name"], "description": r["description"], "language": r["language"],
-                "topics": r.get("topics") or [], "pushed_at": r["pushed_at"], "html_url": r["html_url"],
+                "topics": r.get("topics") or [], "pushed_at": r["pushed_at"], "created_at": r["created_at"],
+                "html_url": r["html_url"],
                 "homepage": r["homepage"], "stargazers_count": r["stargazers_count"],
                 "fork": r["fork"], "archived": r["archived"],
                 "languages": [node["name"] for node in (detail.get("languages") or {}).get("nodes", [])],

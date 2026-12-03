@@ -76,7 +76,7 @@ gh workflow run catalog.yml -R <account>/<account>.github.io
 
 A repository joins a collection when one of its terms is found in the repository name, description, languages or topics. Topics also match with spaces in place of hyphens, so the topic `javascript-library` meets the term `javascript library`. `assign` adds a repository to a collection by name and `exclude` removes it; exclusions win.
 
-**Release and screenshot.** The release is the latest GitHub release, or the first dated entry of `CHANGELOG.md` when the repository has none. The screenshot is the first image of `README.md` that is not a badge or an SVG.
+**Release and screenshot.** The release is the latest GitHub release, or the first dated entry of `CHANGELOG.md` when the repository has none. A repository with neither shows the date it was created. The screenshot is the first image of `README.md` that is not a badge or an SVG.
 
 **Technologies.** The labels of a project are the technology badges of its README (shields.io badges such as `Magento` or `PHP`) followed by the languages GitHub detects. Repository topics are added only when they name a known technology, so `css3` shows as CSS and `freecodecamp` does not show at all. The vocabulary with labels, icons and colours is `TECH` in `portfolio.js`.
 

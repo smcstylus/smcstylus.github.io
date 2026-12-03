@@ -150,13 +150,27 @@ import { Slider } from './assets/vendor/slider.js';
   const tag = (name) => `<span class="tag tech">${icon(name)}${esc(name)}</span>`;
 
   const releases = new Map();
+  // Version and date of the first dated changelog entry, or of the entry of `project.version` when the catalogue knows it.
+  async function changelogRelease(project) {
+    const response = await fetch(new URL('CHANGELOG.md', project.rawBase), { signal: AbortSignal.timeout(8000) });
+    if (!response.ok) return null;
+    const entries = [...(await response.text()).matchAll(/^#{2,3} +\[?v?([0-9][\w.+-]*)\]? *(?:[-–—] *)?\(?(\d{4}-\d{2}-\d{2})\)?/gmi)];
+    const entry = project.version
+      ? entries.find(([, version]) => version === project.version.replace(/^v/i, ''))
+      : entries[0];
+    return entry ? { version: entry[1], date: entry[2] } : null;
+  }
+
   async function readRelease(project) {
+    // The snapshot knows the release. A repository it does not hold yet is read directly: its changelog, then GitHub.
     if (project.release !== undefined) return project.release;
+    const release = await changelogRelease(project).catch(() => null);
+    if (release || !project.url.startsWith('https://github.com/')) return release;
     const url = `https://api.github.com/repos/smcstylus/${encodeURIComponent(project.name)}/releases/latest`;
     const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
     if (!response.ok) return null;
-    const release = await response.json();
-    return release.published_at && { version: release.tag_name, date: release.published_at.slice(0, 10) };
+    const latest = await response.json();
+    return latest.published_at ? { version: latest.tag_name, date: latest.published_at.slice(0, 10) } : null;
   }
 
   async function showRelease(element, project) {
@@ -164,7 +178,11 @@ import { Slider } from './assets/vendor/slider.js';
     const release = await releases.get(project.name);
     const date = new Date(`${release?.date}T00:00:00`);
     if (!release || !T(date)) {
-      element.textContent = project.version ? `${project.version} · Release date unavailable` : 'Release date unavailable';
+      // No versioned release anywhere: say when the repository was made, when that is known.
+      const version = project.version ? `${esc(project.version)} · ` : '';
+      element.innerHTML = T(project.created)
+        ? `${version || 'No release · '}created <time datetime="${iso(project.created)}">${abs(project.created)}</time>`
+        : `${version}Release date unavailable`;
       return;
     }
     element.innerHTML = `${esc(release.version)} · <time datetime="${esc(release.date)}">${abs(date)}</time>`;

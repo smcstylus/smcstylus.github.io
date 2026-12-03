@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.0.2] - 2026-12-03
+
+### Fixed
+
+- A repository published a few minutes ago shows its release from its changelog at once.
+- A repository with no release and no changelog shows the date it was created.
+
 ## [1.0.1] - 2026-12-03
 
 ### Changed

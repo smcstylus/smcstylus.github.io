@@ -82,6 +82,7 @@
         languages: [...badges, ...languages],
         topics: r.topics || [],
         updated: new Date(r.pushed_at),
+        created: new Date(r.created_at),
         url: r.html_url,
         homepage: r.homepage || '',
         stars: r.stargazers_count,
