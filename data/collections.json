@@ -1,0 +1,74 @@
+{
+  "collections": [
+    [
+      "Magento 2",
+      [
+        "magento"
+      ]
+    ],
+    [
+      "Desktop apps",
+      [
+        "desktop"
+      ]
+    ],
+    [
+      "Docker & infrastructure",
+      [
+        "docker"
+      ]
+    ],
+    [
+      "WordPress",
+      [
+        "wordpress"
+      ]
+    ],
+    [
+      "Web & JavaScript",
+      [
+        "javascript carousel",
+        "javascript library",
+        "web library"
+      ]
+    ],
+    [
+      "Rust libraries",
+      [
+        "rust crate",
+        "rust library"
+      ]
+    ]
+  ],
+  "assign": {
+    "gitlist-workspace": [
+      "Docker & infrastructure"
+    ],
+    "magento2-security-scanner": [
+      "Desktop apps"
+    ],
+    "smc-tact": [
+      "Web & JavaScript"
+    ],
+    "smcstylus-anchorvec": [
+      "Rust libraries"
+    ],
+    "smcstylus-varenum": [
+      "Rust libraries"
+    ],
+    "pocket-calculator": [
+      "Web & JavaScript"
+    ],
+    "fcc-js-algorithms": [
+      "Web & JavaScript"
+    ]
+  },
+  "exclude": {
+    "magento2-facade-calculator": [
+      "WordPress"
+    ],
+    "smc-tact": [
+      "Magento 2"
+    ]
+  }
+}

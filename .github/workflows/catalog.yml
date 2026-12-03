@@ -1,0 +1,62 @@
+# SMCstylus portfolio – catalogue build and GitHub Pages deployment.
+#
+# @author    Mihai Calin Simion <simion.mihai.calin@gmail.com> | https://smcstylus.com
+# @copyright Copyright (c) 2026 Mihai Calin Simion
+# @license   MIT, see the LICENSE file
+# @link      https://github.com/smcstylus/smcstylus.github.io
+# Rebuilds data/catalog.json from the public repositories and deploys the site to GitHub Pages.
+# The scheduled run deploys only when the catalogue changed; a push or a manual run always deploys.
+name: Catalogue
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.catalog.outputs.changed == 'true' || github.event_name != 'schedule' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the catalogue
+        id: catalog
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/build_catalog.py --previous "https://$GITHUB_REPOSITORY_OWNER.github.io/data/catalog.json?run=$GITHUB_RUN_ID"
+      - name: Collect the site files
+        if: steps.catalog.outputs.changed == 'true' || github.event_name != 'schedule'
+        run: |
+          mkdir _site
+          cp -r index.html site.css portfolio.js projects.js robots.txt sitemap.xml assets data _site/
+      - if: steps.catalog.outputs.changed == 'true' || github.event_name != 'schedule'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - name: Keep the schedule enabled
+        # GitHub disables schedules after 60 days without repository activity; a quiet catalogue commits nothing.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/catalog.yml/enable"
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://smcstylus.github.io/sitemap.xml
