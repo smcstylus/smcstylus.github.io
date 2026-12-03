@@ -16,6 +16,7 @@ Usage: GITHUB_TOKEN=... python3 tools/build_catalog.py [--previous URL_OR_PATH] 
 """
 from collections import Counter
 from datetime import datetime, timezone
+import html
 import json
 import os
 from pathlib import Path
@@ -23,17 +24,23 @@ import re
 import sys
 import urllib.error
 import urllib.request
-from urllib.parse import urljoin
+from urllib.parse import unquote, urljoin, urlsplit
 
 USER = os.environ.get("GITHUB_REPOSITORY_OWNER") or "smcstylus"
 OUT = Path(__file__).resolve().parent.parent / "data" / "catalog.json"
 # Bump when the derived fields change, so no detail is reused from an older snapshot.
-SCHEMA = 1
+SCHEMA = 2
 BATCH = 20
 
 # Same patterns as projects.js (cover); keep them in step.
 IMAGE = re.compile(r'<img[^>]+src="([^"]+)"|!\[[^\]]*\]\(([^)\s]+)')
 NOT_A_SCREENSHOT = re.compile(r"shields\.io|badge|\.svg(\?|$)", re.I)
+# README badges that name a technology, read like the catalogue of the local preview reads them.
+BADGE_MARKDOWN = re.compile(r"!\[([^\]]*)\]\((https://img\.shields\.io/badge/(?:[^()\s]|\([^()\s]*\))+)\)")
+BADGE_HTML = re.compile(r"<img\b[^>]*>", re.I)
+NOT_A_TECHNOLOGY = re.compile(
+    r"^(i18n|languages|downloads|build|coverage|scope|version|release)$|^licen[cs]e\b"
+    r"|^(OS|Linux|Ubuntu|Debian|Windows|macOS|Mac OS|OS X|Android|iOS|FreeBSD|Alpine|Fedora|Arch Linux|openSUSE)(\b|_)", re.I)
 CHANGELOG_ENTRY = re.compile(r"^#{2,3} +\[?v?([0-9][\w.+-]*)\]? *(?:[-–—] *)?\(?(\d{4}-\d{2}-\d{2})\)?", re.M | re.I)
 
 LIGHT = """
@@ -81,6 +88,25 @@ def cover(readme, raw_base):
     return None
 
 
+def badges(readme):
+    """Names of the shields.io technology badges of a README: the image's alt text, else the badge label."""
+    readme = (readme or "")[:24000]
+    found = [(m.start(), m.group(1), m.group(2)) for m in BADGE_MARKDOWN.finditer(readme)]
+    for tag in BADGE_HTML.finditer(readme):
+        source = re.search(r'\bsrc="(https://img\.shields\.io/badge/[^"]+)"', tag.group(0))
+        alt = re.search(r'\balt="([^"]*)"', tag.group(0))
+        if source:
+            found.append((tag.start(), alt.group(1) if alt else "", html.unescape(source.group(1))))
+    names = []
+    for _, alt, url in sorted(found):
+        label = re.split(r"(?<!-)-(?!-)", unquote(urlsplit(url).path[len("/badge/"):]))[0]
+        label = label.replace("--", "-").replace("__", "_").replace("_", " ")
+        name = html.unescape(alt).strip() or label
+        if not NOT_A_TECHNOLOGY.search(label) and name not in names:
+            names.append(name)
+    return names
+
+
 def changelog_release(changelog):
     entry = CHANGELOG_ENTRY.search(changelog or "")
     return {"version": entry.group(1), "date": entry.group(2)} if entry else None
@@ -118,12 +144,13 @@ def build(previous):
             if pushed[i]:
                 branch = detail.get("defaultBranchRef") or {}
                 derived = {
+                    "badges": badges((detail.get("readme") or {}).get("text")),
                     "cover": cover((detail.get("readme") or {}).get("text"), raw_base),
                     "changelog_release": changelog_release((detail.get("changelog") or {}).get("text")),
                     "commits": commit_days(r["name"], (branch.get("target") or {}).get("history")),
                 }
             else:
-                derived = {key: old.get(key) for key in ("cover", "changelog_release", "commits")}
+                derived = {key: old.get(key) for key in ("badges", "cover", "changelog_release", "commits")}
             latest = detail.get("latestRelease")
             repos.append({
                 # Same field names as the REST list, so projects.js maps both with one function.
@@ -159,6 +186,16 @@ def check():
     assert changelog_release("# Changelog\n\n## [Unreleased]\n\n## [1.2.0] - 2026-11-03\n\n## [1.1.0] - 2026-10-01\n") == {"version": "1.2.0", "date": "2026-11-03"}
     assert changelog_release("### v0.5.0 (2026-11-28)\n") == {"version": "0.5.0", "date": "2026-11-28"}
     assert changelog_release("## Unreleased\n") is None and changelog_release(None) is None
+    assert badges(
+        "[![Magento](https://img.shields.io/badge/Magento-2.4.5%20%E2%80%93%202.4.6--p15-EE672F?logo=magento)](#requirements)\n"
+        "[![Rust](https://img.shields.io/badge/Rust-1.89%2B_(built_with_1.99)-dea584?logo=rust)](#requirements)\n"
+        "[![GNOME](https://img.shields.io/badge/GNOME_Shell-3.36-4a86cf)](#requirements)\n"
+        "[![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f)](LICENSE)\n"
+        "[![OS](https://img.shields.io/badge/Ubuntu-22.04-E95420)](#requirements)\n"
+        '<img src="https://img.shields.io/badge/PHP-8.1-4F5D95?logo=php&amp;logoColor=white" alt="PHP">\n'
+        "![shot](docs/a.png) ![](https://img.shields.io/badge/i18n-en%20ro-blue) ![](https://img.shields.io/badge/Docker_Compose-2.29-2496ed)"
+    ) == ["Magento", "Rust", "GNOME", "PHP", "Docker Compose"]
+    assert badges(None) == []
     history = {"pageInfo": {"hasNextPage": False}, "nodes": [{"committedDate": "2026-12-03T15:25:00+02:00"}] * 2 + [{"committedDate": "2026-12-01T09:00:00Z"}]}
     assert commit_days("r", history) == {"2026-12-01": 1, "2026-12-03": 2}
     assert commit_days("r", None) == {}

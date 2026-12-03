@@ -283,6 +283,20 @@ h1,h2,h3,p{margin:0}
 [data-logo="gnubash"]{--logo-color:#358039}
 [data-logo="woocommerce"]{--logo-color:#7628c8}
 [data-logo="less"]{--logo-color:#1d365d}
+[data-logo="typescript"]{--logo-color:#3178c6}
+[data-logo="sass"]{--logo-color:#c69}
+[data-logo="cplusplus"]{--logo-color:#00599c}
+[data-logo="ubuntu"]{--logo-color:#e95420}
+[data-logo="debian"]{--logo-color:#a81d33}
+[data-logo="gnome"]{--logo-color:#4a86cf}
+[data-logo="gtk"]{--logo-color:#4e9a06}
+[data-logo="qt"]{--logo-color:#2aa23c}
+[data-logo="jquery"]{--logo-color:#0769ad}
+[data-logo="bootstrap"]{--logo-color:#7952b3}
+[data-logo="fontawesome"]{--logo-color:#538dd7}
+[data-logo="pug"]{--logo-color:#a86454}
+[data-logo="elementor"]{--logo-color:#92003b}
+[data-logo="github"]{--logo-color:#24211f}
 [data-logo="javascript"]{background:#24211f;mask:none}
 [data-logo="javascript"]::before{
   content:"";display:block;width:100%;height:100%;
@@ -362,7 +376,7 @@ h1,h2,h3,p{margin:0}
 .props dt{color:var(--mut)}
 .tags{display:flex;flex-wrap:wrap;gap:.23em}
 .tag.tech{padding:.13em .55em;font-size:.89em}
-.tech-icon{width:1.14em;height:1.14em;flex:none}
+.tag .ui-icon,.story-tech .ui-icon{width:1.14em;height:1.14em}
 .doc .btn{font-size:.9em}
 .project-dialog{
   width:min(90vw,75rem);max-width:90vw;max-height:90dvh;padding:0;border:1px solid var(--line);

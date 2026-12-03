@@ -18,9 +18,9 @@ assets/icons/: github, linkedin, zap
   Bootstrap Icons (https://icons.getbootstrap.com), Copyright 2019-2024 The
   Bootstrap Authors. MIT License; see assets/icons/bootstrap-LICENSE.
 
-assets/icons/: cplusplus, css, debian, docker, gnome, gnubash, gtk, html5,
-javascript, less, magento, php, python, qt, rust, sass, typescript, ubuntu,
-woocommerce, wordpress
+assets/icons/: bootstrap, cplusplus, css, debian, docker, elementor,
+fontawesome, gnome, gnubash, gtk, html5, javascript, jquery, less, magento,
+php, pug, python, qt, rust, sass, typescript, ubuntu, woocommerce, wordpress
   Simple Icons (https://simpleicons.org). CC0 1.0 Universal; see
   assets/icons/LICENSE.md. The logos are trademarks of their owners and only
   name the technologies.

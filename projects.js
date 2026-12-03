@@ -34,6 +34,10 @@
     return [...new Set([...(rules.assign[name] || []), ...matched])].filter((label) => !excluded.has(label));
   };
 
+  // README technology badges as the catalogue shows them. Generic badge labels ("Type", "std only") are not technologies.
+  const technologies = (names) => names.map((t) => t.trim())
+    .filter((t) => t && /^[A-Z]/.test(t) && !/^(Type|Platforms?|Browsers?|Icons?|Format|License\b.*)$/i.test(t));
+
   const json = async (url, ms) => {
     const res = await fetch(url, { headers: { Accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(ms) });
     if (!res.ok) throw new Error(`${url} ${res.status}`);
@@ -66,6 +70,7 @@
       const detail = details.get(r.name) || {};
       const topics = (r.topics || []).join(' ');
       const languages = detail.languages?.length ? detail.languages : [r.language].filter(Boolean);
+      const badges = technologies(detail.badges || []);
       const rawBase = `https://raw.githubusercontent.com/${USER}/${r.name}/HEAD/`;
       return {
         name: r.name,
@@ -73,7 +78,9 @@
         description: r.description || '',
         // Topics also match with spaces, so the topic "javascript-library" meets the term "javascript library".
         collections: memberships(r.name, `${r.name} ${r.description || ''} ${languages.join(' ')} ${topics} ${topics.replaceAll('-', ' ')}`, rules),
-        languages: [...languages, ...(r.topics || []).filter((t) => !languages.some((l) => l.toLowerCase() === t.toLowerCase()))],
+        // The README badges first, then the detected languages, like the local catalogue.
+        languages: [...badges, ...languages],
+        topics: r.topics || [],
         updated: new Date(r.pushed_at),
         url: r.html_url,
         homepage: r.homepage || '',

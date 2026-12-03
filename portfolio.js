@@ -30,6 +30,20 @@ import { Slider } from './assets/vendor/slider.js';
   const colsOf = (p) => (p.collections.length ? p.collections : ['Other']);
   const symbol = (name) => `<span class="ui-icon" style="--icon:url(assets/icons/${name}.svg)" aria-hidden="true"></span>`;
   const brandIcon = (id) => `<span class="ui-icon" data-logo="${id}" style="--icon:url(assets/icons/${id}.svg)" aria-hidden="true"></span>`;
+  // One label, icon and colour per technology, whatever a repository calls it: [label, icon, other names].
+  const TECH = [
+    ['JavaScript', 'javascript', 'js', 'es6'], ['TypeScript', 'typescript', 'ts'], ['HTML', 'html5'], ['CSS', 'css', 'css3'],
+    ['PHP', 'php', 'html+php'], ['Magento', 'magento', 'magento2'], ['WordPress', 'wordpress', 'wordpress-plugin', 'wordpress-theme'],
+    ['WooCommerce', 'woocommerce'], ['Elementor', 'elementor', 'elementor-addon'], ['Rust', 'rust'], ['Python', 'python'],
+    ['Docker', 'docker', 'dockerfile'], ['Docker Compose', 'docker'], ['Shell', 'gnubash', 'bash'], ['Less', 'less'], ['SCSS', 'sass'],
+    ['C++', 'cplusplus', 'cpp'], ['Ubuntu', 'ubuntu'], ['Debian', 'debian'], ['GNOME', 'gnome'], ['GTK', 'gtk'], ['Qt', 'qt'],
+    ['LXQt', 'qt'], ['PyQt5', 'qt'], ['jQuery', 'jquery'], ['Bootstrap', 'bootstrap', 'bootstrap4', 'bootstrap5'],
+    ['Font Awesome', 'fontawesome'], ['Pug', 'pug', 'pug-template-engine'], ['GitHub Pages', 'github'],
+  ];
+  const techKey = (name) => name.toLowerCase().replace(/[^a-z0-9+#]/g, '');
+  const techByName = new Map();
+  for (const [label, id, ...names] of TECH) for (const name of [id, ...names, label]) techByName.set(techKey(name), { label, id });
+  const tech = (name) => techByName.get(techKey(name));
   const statLabels = ['repositories', 'collections', 'technologies', 'last update'];
   const statIcons = ['layers', 'layout-grid', 'code-xml', 'calendar-days'];
   const statSections = ['projects', 'collections', 'skills', 'activity'];
@@ -63,7 +77,12 @@ import { Slider } from './assets/vendor/slider.js';
   const data = await SMCProjects.load();
   const projects = data.projects.map((p) => ({
     ...p,
-    languages: [...new Set([...p.languages, ...(p.sourceLanguages || [])])],
+    // Languages and README badges keep their own name unless it is a known technology under another spelling.
+    // Topics are free text, so only the ones that name a known technology count.
+    languages: [...new Set([
+      ...[...p.languages, ...(p.sourceLanguages || [])].map((name) => tech(name)?.label || name),
+      ...(p.topics || []).map((name) => tech(name)?.label).filter(Boolean),
+    ])],
   })).sort((a, b) => T(b.updated) - T(a.updated));
   const byName = new Map(projects.map((p) => [p.name, p]));
   const statusLine = projects.length ? `Live from ${data.label} · ${repos(projects.length)}` : '';
@@ -127,17 +146,7 @@ import { Slider } from './assets/vendor/slider.js';
       </article>`;
     }).join('');
 
-  const iconNames = {
-    php: 'php', javascript: 'javascript', js: 'javascript', css: 'css', html: 'html5',
-    'html+php': 'php', magento: 'magento', wordpress: 'wordpress', woocommerce: 'woocommerce',
-    rust: 'rust', python: 'python', dockerfile: 'docker', 'docker compose': 'docker',
-    ubuntu: 'ubuntu', typescript: 'typescript', shell: 'gnubash', less: 'less', scss: 'sass',
-    qt: 'qt', pyqt5: 'qt', lxqt: 'qt', debian: 'debian', gnome: 'gnome', gtk: 'gtk', 'c++': 'cplusplus',
-  };
-  const icon = (name, branded = false) => {
-    const id = Object.hasOwn(iconNames, name.toLowerCase()) ? iconNames[name.toLowerCase()] : 'code';
-    return branded ? brandIcon(id) : `<img class="tech-icon" src="assets/icons/${id}.svg" alt="" width="16" height="16" loading="lazy">`;
-  };
+  const icon = (name) => brandIcon(tech(name)?.id || 'code');
   const tag = (name) => `<span class="tag tech">${icon(name)}${esc(name)}</span>`;
 
   const releases = new Map();
@@ -275,7 +284,7 @@ import { Slider } from './assets/vendor/slider.js';
 
   // ---------- skills ----------
   $('#pills').innerHTML = techs.length
-    ? techs.slice(0, 12).map(([n, c]) => `<li title="${plural(c, 'project')}">${icon(n, true)}${esc(n)}<b>${c}</b></li>`).join('')
+    ? techs.slice(0, 12).map(([n, c]) => `<li title="${plural(c, 'project')}">${icon(n)}${esc(n)}<b>${c}</b></li>`).join('')
     : '<li>No technology data in the repositories yet.</li>';
   const recent = projects.slice(0, 10);
   $('#latest-deck').innerHTML = recent.map((p) => `<li><button class="latest-card" type="button" aria-haspopup="dialog" data-pick="${esc(p.name)}">
