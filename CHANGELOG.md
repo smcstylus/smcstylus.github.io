@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.0.4] - 2026-12-04
+
+### Fixed
+
+- Roff, the man-page format GitHub detects as a language, was counted as a technology in Skills and shown in the project details. File formats that are not skills are now left out.
+
 ## [1.0.3] - 2026-12-04
 
 ### Changed

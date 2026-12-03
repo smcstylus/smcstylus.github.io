@@ -44,6 +44,8 @@ import { Slider } from './assets/vendor/slider.js';
   const techByName = new Map();
   for (const [label, id, ...names] of TECH) for (const name of [id, ...names, label]) techByName.set(techKey(name), { label, id });
   const tech = (name) => techByName.get(techKey(name));
+  // File formats GitHub detects as languages but that are not skills (Roff = man pages).
+  const NOT_A_SKILL = new Set(['roff']);
   const statLabels = ['repositories', 'collections', 'technologies', 'last update'];
   const statIcons = ['layers', 'layout-grid', 'code-xml', 'calendar-days'];
   const statSections = ['projects', 'collections', 'skills', 'activity'];
@@ -80,7 +82,7 @@ import { Slider } from './assets/vendor/slider.js';
     // Languages and README badges keep their own name unless it is a known technology under another spelling.
     // Topics are free text, so only the ones that name a known technology count.
     languages: [...new Set([
-      ...[...p.languages, ...(p.sourceLanguages || [])].map((name) => tech(name)?.label || name),
+      ...[...p.languages, ...(p.sourceLanguages || [])].filter((name) => !NOT_A_SKILL.has(techKey(name))).map((name) => tech(name)?.label || name),
       ...(p.topics || []).map((name) => tech(name)?.label).filter(Boolean),
     ])],
   })).sort((a, b) => T(b.updated) - T(a.updated));
