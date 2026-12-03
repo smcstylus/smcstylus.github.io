@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.0.3] - 2026-12-04
+
+### Changed
+
+- Story lists the top 10 technologies instead of 8, under the title "Top 10 technologies", and Skills lists every technology found in the repositories instead of the first 12, so a technology used by a single project (Rust, for example) is no longer cut off by alphabetical ties.
+
 ## [1.0.2] - 2026-12-03
 
 ### Fixed

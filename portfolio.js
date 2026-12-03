@@ -296,13 +296,13 @@ import { Slider } from './assets/vendor/slider.js';
   const storyCollections = [...cols].filter((c) => c.items.length).sort((a, b) => b.items.length - a.items.length);
   $('#story-today').textContent = `${repos(projects.length)} under SMCstylus, the latest updated ${rel(latest.updated)}.`;
   $('#story-counts').innerHTML = storyCollections.map((c) => `<li><b>${c.items.length}</b><span>${esc(c.label)}</span></li>`).join('');
-  $('#story-tech-label').textContent = `Top technologies, counted across ${repos(projects.length)}`;
-  $('#story-tech').innerHTML = techs.slice(0, 8).map(([name, count]) => `<li>${icon(name)}${esc(name)}<b>${count}</b></li>`).join('');
+  $('#story-tech-label').textContent = `Top 10 technologies, counted across ${repos(projects.length)}`;
+  $('#story-tech').innerHTML = techs.slice(0, 10).map(([name, count]) => `<li>${icon(name)}${esc(name)}<b>${count}</b></li>`).join('');
   $('#story-data').hidden = false;
 
   // ---------- skills ----------
   $('#pills').innerHTML = techs.length
-    ? techs.slice(0, 12).map(([n, c]) => `<li title="${plural(c, 'project')}">${icon(n)}${esc(n)}<b>${c}</b></li>`).join('')
+    ? techs.map(([n, c]) => `<li title="${plural(c, 'project')}">${icon(n)}${esc(n)}<b>${c}</b></li>`).join('')
     : '<li>No technology data in the repositories yet.</li>';
   const recent = projects.slice(0, 10);
   $('#latest-deck').innerHTML = recent.map((p) => `<li><button class="latest-card" type="button" aria-haspopup="dialog" data-pick="${esc(p.name)}">
