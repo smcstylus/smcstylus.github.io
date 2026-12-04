@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.0.5] - 2026-12-04
+
+### Changed
+
+- The README screenshot shows the published portfolio (70 repositories in 6 collections) instead of the first five repositories.
+
 ## [1.0.4] - 2026-12-04
 
 ### Fixed
